@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminHeader } from "@/components/layout/admin-header";
 import { deleteGroup } from "@/lib/mutations/groups";
 import { formatDate } from "@/lib/utils/format";
+import { DeleteButton } from "@/components/shared/delete-button";
 
 export const dynamic = "force-dynamic";
 
@@ -61,17 +62,7 @@ export default async function AdminGroupsPage() {
                       >
                         Edit
                       </Link>
-                      <form action={deleteGroup.bind(null, group.id)}>
-                        <button
-                          type="submit"
-                          className="rounded-md px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
-                          onClick={(e) => {
-                            if (!confirm("Hapus grup ini?")) e.preventDefault();
-                          }}
-                        >
-                          Hapus
-                        </button>
-                      </form>
+                      <DeleteButton action={deleteGroup.bind(null, group.id)} />
                     </div>
                   </td>
                 </tr>

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminHeader } from "@/components/layout/admin-header";
 import { deleteSong } from "@/lib/mutations/songs";
 import { formatDate } from "@/lib/utils/format";
+import { DeleteButton } from "@/components/shared/delete-button";
 
 export const dynamic = "force-dynamic";
 
@@ -61,17 +62,7 @@ export default async function AdminSongsPage() {
                       >
                         Edit
                       </Link>
-                      <form action={deleteSong.bind(null, song.id)}>
-                        <button
-                          type="submit"
-                          className="rounded-md px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
-                          onClick={(e) => {
-                            if (!confirm("Hapus lagu ini?")) e.preventDefault();
-                          }}
-                        >
-                          Hapus
-                        </button>
-                      </form>
+                      <DeleteButton action={deleteSong.bind(null, song.id)} />
                     </div>
                   </td>
                 </tr>
