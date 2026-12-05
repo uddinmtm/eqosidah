@@ -1,0 +1,26 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: e-qasidah-dev
+    # Host networking (Linux): the container and your browser both reach
+    # local Supabase at http://127.0.0.1:54321, and the app is on :3000.
+    network_mode: host
+    env_file:
+      - .env.docker
+    environment:
+      - NODE_ENV=development
+      # Uncomment if hot reload does not detect file changes
+      # - WATCHPACK_POLLING=true
+    volumes:
+      # Source code from host -> changes reload instantly
+      - .:/app
+      # Keep the container's node_modules and .next separate from the host
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+    restart: unless-stopped
+
+volumes:
+  node_modules:
+  next_cache:
