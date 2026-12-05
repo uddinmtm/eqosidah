@@ -7,6 +7,8 @@ const isLocalSupabase =
   supabaseUrl?.hostname === "127.0.0.1" || supabaseUrl?.hostname === "localhost";
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the production Docker image
+  output: "standalone",
   images: {
     remotePatterns: [
       {
