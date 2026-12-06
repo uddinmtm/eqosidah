@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { AdminBottomNav } from "@/components/layout/admin-bottom-nav";
 
 export default async function AdminLayout({
   children,
@@ -18,7 +19,10 @@ export default async function AdminLayout({
   return (
     <div className="flex min-h-screen">
       <AdminSidebar />
-      <main className="flex-1 overflow-auto">{children}</main>
+      <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        {children}
+      </main>
+      <AdminBottomNav />
     </div>
   );
 }

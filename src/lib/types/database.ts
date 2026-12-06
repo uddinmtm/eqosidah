@@ -18,6 +18,8 @@ export interface Song {
   year: number | null;
   play_count: number;
   cover_url: string | null;
+  /** Canonical YouTube link used as a reading reference (migration 006). */
+  youtube_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -36,4 +38,22 @@ export interface DashboardStats {
   totalSongs: number;
   totalGroups: number;
   recentSongs: number;
+}
+
+export interface SongSearchResult {
+  id: string;
+  title: string;
+  slug: string;
+  cover_url: string | null;
+  album: string | null;
+  year: number | null;
+  group_name: string;
+  group_slug: string;
+  match_field: "title" | "group" | "lyrics";
+  snippet: string | null;
+}
+
+export interface SearchResults {
+  songs: SongSearchResult[];
+  groups: Pick<Group, "id" | "name" | "slug" | "image_url">[];
 }

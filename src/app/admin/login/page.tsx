@@ -12,8 +12,10 @@ function LoginForm() {
           id="email"
           name="email"
           type="email"
+          autoComplete="email"
+          inputMode="email"
           required
-          className="mt-1 block w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="mt-1 block h-11 w-full rounded-lg border px-3 text-base shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
       <div>
@@ -24,13 +26,14 @@ function LoginForm() {
           id="password"
           name="password"
           type="password"
+          autoComplete="current-password"
           required
-          className="mt-1 block w-full rounded-md border px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className="mt-1 block h-11 w-full rounded-lg border px-3 text-base shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
       <button
         type="submit"
-        className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-dark"
+        className="h-11 w-full rounded-lg bg-primary px-4 text-base font-medium text-primary-foreground hover:bg-primary/80"
       >
         Login
       </button>
@@ -44,8 +47,8 @@ export default async function AdminLoginPage(props: {
   const { error } = await props.searchParams;
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border p-6 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="w-full max-w-sm space-y-4 rounded-xl border p-5 shadow-sm md:p-6">
         <div className="text-center">
           <h1 className="text-xl font-bold">Login Admin</h1>
           <p className="mt-1 text-sm text-muted-foreground">E-Qosidah</p>

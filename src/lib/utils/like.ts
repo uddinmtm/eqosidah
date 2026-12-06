@@ -1,0 +1,4 @@
+/** Escape LIKE/ILIKE wildcards so user input is matched literally. */
+export function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}

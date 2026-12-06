@@ -25,8 +25,8 @@ export default async function AdminSongEditPage(props: {
 
   return (
     <div>
-      <AdminHeader title="Edit Lagu" />
-      <div className="max-w-xl p-6">
+      <AdminHeader title="Edit Lagu" backHref="/admin/lagu" />
+      <div className="max-w-xl p-4 md:p-6">
         <SongForm groups={groups ?? []} song={song} />
       </div>
     </div>

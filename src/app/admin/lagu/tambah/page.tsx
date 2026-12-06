@@ -14,8 +14,8 @@ export default async function AdminSongCreatePage() {
 
   return (
     <div>
-      <AdminHeader title="Tambah Lagu" />
-      <div className="max-w-xl p-6">
+      <AdminHeader title="Tambah Lagu" backHref="/admin/lagu" />
+      <div className="max-w-xl p-4 md:p-6">
         <SongForm groups={groups ?? []} />
       </div>
     </div>

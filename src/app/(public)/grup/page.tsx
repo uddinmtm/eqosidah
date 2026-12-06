@@ -15,16 +15,16 @@ export default async function GroupListPage() {
     .throwOnError();
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-12">
+    <div className="mx-auto max-w-5xl space-y-4 px-4 py-6 md:py-10">
       <div>
-        <h1 className="text-3xl font-bold">Grup Qosidah</h1>
-        <p className="mt-1 text-muted-foreground">
+        <h1 className="text-2xl font-bold md:text-3xl">Grup Qosidah</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {groups?.length ?? 0} grup tersedia
         </p>
       </div>
 
       {groups && groups.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {groups.map((group) => (
             <GroupCard key={group.id} group={group} />
           ))}

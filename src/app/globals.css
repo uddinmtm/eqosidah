@@ -22,6 +22,7 @@
   --font-sans: var(--font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-heading: var(--font-sans);
+  --font-arabic: "Noto Naskh Arabic", var(--font-sans), serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -134,6 +135,10 @@ body {
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    /* Arabic glyphs come from Noto Naskh Arabic (its @font-face is limited
+       by unicode-range), everything else from Geist. Use the literal family
+       name, not var(--font-naskh): that var also carries a Times New Roman
+       fallback face with no unicode-range, which would hijack Latin text. */
+    font-family: "Noto Naskh Arabic", var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   }
 }

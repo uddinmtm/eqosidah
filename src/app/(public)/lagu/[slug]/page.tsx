@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Play, Calendar, Album } from "lucide-react";
+import { Music, Users, Calendar, Album } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { decodeSlug } from "@/lib/utils/slug";
+import { parseYouTubeUrl } from "@/lib/utils/youtube";
+import { YouTubeReference } from "@/components/shared/youtube-reference";
 import { LyricsDisplay } from "@/components/shared/lyrics-display";
-import { SongCard } from "@/components/shared/song-card";
+import { SongList, SongListItem } from "@/components/shared/song-list-item";
 import { SongJsonLd } from "@/components/shared/json-ld";
-import { formatDate, formatNumber } from "@/lib/utils/format";
 
 export const revalidate = 3600;
 
@@ -23,7 +25,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await props.params;
+  const slug = decodeSlug((await props.params).slug);
   const supabase = await createClient();
   const { data: song } = await supabase
     .from("songs")
@@ -46,7 +48,7 @@ export async function generateMetadata(props: {
 export default async function SongDetailPage(props: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await props.params;
+  const slug = decodeSlug((await props.params).slug);
   const supabase = await createClient();
 
   const { data: song } = await supabase
@@ -65,18 +67,20 @@ export default async function SongDetailPage(props: {
     .limit(3)
     .throwOnError();
 
+  const video = song.youtube_url ? parseYouTubeUrl(song.youtube_url) : null;
+
   return (
     <>
       <SongJsonLd
         title={song.title}
         artistName={song.group.name}
-        url={`https://e-qosidah.com/lagu/${song.slug}`}
+        url={`https://e-qosidah.com/lagu/${encodeURIComponent(song.slug)}`}
         image={song.cover_url}
         album={song.album}
         year={song.year}
       />
-      <div className="mx-auto max-w-4xl space-y-8 px-4 py-12">
-      <nav className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 md:py-10">
+      <nav className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex">
         <Link href="/" className="hover:text-foreground transition-colors">
           Beranda
         </Link>
@@ -85,38 +89,36 @@ export default async function SongDetailPage(props: {
           Lagu
         </Link>
         <span>/</span>
-        <span className="text-foreground font-medium">{song.title}</span>
+        <bdi className="truncate text-foreground font-medium">{song.title}</bdi>
       </nav>
 
-      <div className="flex flex-col gap-8 md:flex-row">
-        <div className="relative aspect-[3/4] w-full max-w-xs shrink-0 overflow-hidden rounded-lg bg-muted">
+      <div className="flex items-start gap-4">
+        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 md:h-32 md:w-32">
           {song.cover_url ? (
             <Image
               src={song.cover_url}
               alt={song.title}
               fill
               className="object-cover"
-              sizes="(max-width: 768px) 100vw, 320px"
+              sizes="(max-width: 768px) 80px, 128px"
               priority
             />
           ) : (
-            <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
-              <Music className="h-16 w-16 text-muted-foreground" />
-            </div>
+            <Music className="h-8 w-8 text-primary md:h-10 md:w-10" />
           )}
         </div>
 
-        <div className="space-y-4">
-          <h1 className="text-3xl font-bold md:text-4xl">{song.title}</h1>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <h1 dir="auto" className="text-start text-2xl font-bold leading-snug md:text-3xl">{song.title}</h1>
           <Link
             href={`/grup/${song.group.slug}`}
-            className="inline-flex items-center gap-1.5 text-lg text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
           >
-            <Music className="h-4 w-4" />
-            {song.group.name}
+            <Users className="h-4 w-4" />
+            <bdi>{song.group.name}</bdi>
           </Link>
 
-          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {song.album && (
               <span className="flex items-center gap-1">
                 <Album className="h-4 w-4" />
@@ -129,31 +131,37 @@ export default async function SongDetailPage(props: {
                 {song.year}
               </span>
             )}
-            <span className="flex items-center gap-1">
-              <Play className="h-4 w-4" />
-              {formatNumber(song.play_count)} diputar
-            </span>
           </div>
         </div>
       </div>
 
+      {video && song.youtube_url && (
+        <YouTubeReference video={video} url={song.youtube_url} title={song.title} />
+      )}
+
       {song.lyrics && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Lirik</h2>
-          <div className="rounded-lg border bg-card p-6">
+        <section className="space-y-3">
+          <h2 className="sr-only">Lirik</h2>
+          <div className="rounded-xl border bg-card px-4 py-5 md:p-6">
             <LyricsDisplay lyrics={song.lyrics} />
           </div>
         </section>
       )}
 
       {relatedSongs && relatedSongs.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Lagu Lain dari {song.group.name}</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        <section className="space-y-1">
+          <h2 className="px-2 text-base font-semibold">Lagu Lain dari <bdi>{song.group.name}</bdi></h2>
+          <SongList>
             {relatedSongs.map((s) => (
-              <SongCard key={s.id} song={s} />
+              <SongListItem
+                key={s.id}
+                href={`/lagu/${s.slug}`}
+                title={s.title}
+                subtitle={s.group.name}
+                coverUrl={s.cover_url}
+              />
             ))}
-          </div>
+          </SongList>
         </section>
       )}
     </div>

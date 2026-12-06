@@ -15,11 +15,11 @@ export function GroupCard({ group, songCount, className }: GroupCardProps) {
     <Link
       href={`/grup/${group.slug}`}
       className={cn(
-        "group flex flex-col items-center gap-3 rounded-lg border p-6 text-center transition-shadow hover:shadow-md",
+        "group flex flex-col items-center gap-2 rounded-lg border p-4 text-center transition-colors hover:bg-muted active:bg-muted md:p-6",
         className
       )}
     >
-      <div className="relative h-20 w-20 overflow-hidden rounded-full bg-muted">
+      <div className="relative h-16 w-16 overflow-hidden rounded-full bg-muted md:h-20 md:w-20">
         {group.image_url ? (
           <Image
             src={group.image_url}
@@ -35,7 +35,7 @@ export function GroupCard({ group, songCount, className }: GroupCardProps) {
         )}
       </div>
       <div>
-        <h3 className="font-semibold group-hover:text-primary transition-colors">
+        <h3 dir="auto" className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary md:text-base">
           {group.name}
         </h3>
         {songCount !== undefined && (

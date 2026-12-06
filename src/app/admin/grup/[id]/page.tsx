@@ -22,8 +22,8 @@ export default async function AdminGroupEditPage(props: {
 
   return (
     <div>
-      <AdminHeader title="Edit Grup" />
-      <div className="max-w-xl p-6">
+      <AdminHeader title="Edit Grup" backHref="/admin/grup" />
+      <div className="max-w-xl p-4 md:p-6">
         <GroupForm group={group} />
       </div>
     </div>

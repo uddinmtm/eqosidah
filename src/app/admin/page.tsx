@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Music, Users, TrendingUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { StatCard } from "@/components/shared/stat-card";
@@ -32,50 +33,40 @@ export default async function AdminDashboardPage() {
   return (
     <div>
       <AdminHeader title="Dashboard" />
-      <div className="space-y-6 p-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="space-y-6 p-4 md:p-6">
+        <div className="grid grid-cols-3 gap-2 md:gap-4">
           <StatCard icon={Music} value={totalSongs ?? 0} label="Total Lagu" />
           <StatCard icon={Users} value={totalGroups ?? 0} label="Total Grup" />
           <StatCard
             icon={TrendingUp}
             value={newSongs ?? 0}
-            label="Lagu Baru (7 hari)"
+            label="Baru (7 hari)"
           />
         </div>
 
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Lagu Terbaru</h2>
-          <div className="rounded-lg border">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium">Judul</th>
-                  <th className="px-4 py-3 text-left font-medium">Grup</th>
-                  <th className="px-4 py-3 text-left font-medium">Dibuat</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentSongs?.map((song) => (
-                  <tr key={song.id} className="border-b last:border-0">
-                    <td className="px-4 py-3">{song.title}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
+          <h2 className="text-base font-semibold md:text-lg">Lagu Terbaru</h2>
+          <ul className="divide-y rounded-lg border">
+            {recentSongs?.map((song) => (
+              <li key={song.id}>
+                <Link
+                  href={`/admin/lagu/${song.id}`}
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted active:bg-muted"
+                >
+                  <div className="min-w-0">
+                    <p dir="auto" className="truncate text-start font-medium">{song.title}</p>
+                    <p className="truncate text-sm text-muted-foreground">
                       {Array.isArray(song.group) ? song.group[0]?.name : (song.group as { name: string })?.name}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {formatDate(song.created_at)}
-                    </td>
-                  </tr>
-                ))}
-                {(!recentSongs || recentSongs.length === 0) && (
-                  <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-muted-foreground">
-                      Belum ada lagu
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs text-muted-foreground">{formatDate(song.created_at)}</span>
+                </Link>
+              </li>
+            ))}
+            {(!recentSongs || recentSongs.length === 0) && (
+              <li className="px-4 py-8 text-center text-muted-foreground">Belum ada lagu</li>
+            )}
+          </ul>
         </section>
       </div>
     </div>

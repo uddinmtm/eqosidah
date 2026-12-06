@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Song, SongWithGroup } from "@/lib/types/database";
+import type { SongWithGroup } from "@/lib/types/database";
 
 export async function getLatestSongs(limit = 6): Promise<SongWithGroup[]> {
   const supabase = await createClient();

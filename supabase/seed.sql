@@ -28,3 +28,24 @@ BEGIN
     'email', NOW(), NOW(), NOW()
   );
 END $$;
+
+-- Arabic sample song (traditional salawat formulas), for testing RTL and
+-- harakat-insensitive search locally.
+INSERT INTO songs (group_id, title, slug, lyrics, album, year) VALUES (
+  (SELECT id FROM groups WHERE slug = 'nasida-ria'),
+  'صَلَوَاتُ النَّبِيِّ',
+  'صلوات-النبي',
+  'صَلَّى اللهُ عَلَى مُحَمَّدٍ
+صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ
+
+اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ
+وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ
+
+Shallallahu ''ala Muhammad
+Semoga shalawat tercurah kepada Nabi Muhammad
+
+يَا رَبِّ صَلِّ عَلَى النَّبِيِّ
+يَا رَبِّ سَلِّمْ عَلَيْهِ',
+  'Sholawat',
+  2022
+);

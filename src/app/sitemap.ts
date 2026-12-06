@@ -15,14 +15,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const songEntries = (songs ?? []).map((s) => ({
-    url: `${BASE_URL}/lagu/${s.slug}`,
+    url: `${BASE_URL}/lagu/${encodeURIComponent(s.slug)}`,
     lastModified: s.updated_at,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   const groupEntries = (groups ?? []).map((g) => ({
-    url: `${BASE_URL}/grup/${g.slug}`,
+    url: `${BASE_URL}/grup/${encodeURIComponent(g.slug)}`,
     lastModified: g.updated_at,
     changeFrequency: "weekly" as const,
     priority: 0.6,

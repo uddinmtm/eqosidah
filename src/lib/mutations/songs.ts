@@ -1,35 +1,65 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { generateSlug } from "@/lib/utils/slug";
+import { uniqueSlug } from "@/lib/utils/unique-slug";
+import { canonicalYouTubeUrl, parseYouTubeUrl } from "@/lib/utils/youtube";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+
+type SongFields = {
+  title: string;
+  group_id: string;
+  lyrics: string | null;
+  album: string | null;
+  year: number | null;
+  youtube_url: string | null;
+};
+
+function readSongForm(formData: FormData): { fields: SongFields } | { error: string } {
+  const youtubeRaw = ((formData.get("youtube_url") as string | null) ?? "").trim();
+  let youtube_url: string | null = null;
+  if (youtubeRaw) {
+    const ref = parseYouTubeUrl(youtubeRaw);
+    if (!ref) {
+      return { error: "Link YouTube tidak valid. Salin link dari tombol Bagikan di YouTube." };
+    }
+    youtube_url = canonicalYouTubeUrl(ref);
+  }
+
+  return {
+    fields: {
+      title: formData.get("title") as string,
+      group_id: formData.get("group_id") as string,
+      lyrics: formData.get("lyrics") as string | null,
+      album: (formData.get("album") as string | null) || null,
+      year: formData.get("year") ? Number(formData.get("year")) : null,
+      youtube_url,
+    },
+  };
+}
+
+// Public song/group pages are ISR-cached; refresh everything so edits show up
+// immediately (the catalogue is small, so this is cheap).
+function revalidateCatalog() {
+  revalidatePath("/", "layout");
+}
 
 export async function createSong(
   _prevState: unknown,
   formData: FormData
 ): Promise<{ error?: string }> {
-  const supabase = await createClient();
-  const title = formData.get("title") as string;
-  const group_id = formData.get("group_id") as string;
-  const lyrics = formData.get("lyrics") as string | null;
-  const album = formData.get("album") as string | null;
-  const year = formData.get("year")
-    ? Number(formData.get("year"))
-    : null;
+  const parsed = readSongForm(formData);
+  if ("error" in parsed) return parsed;
 
+  const supabase = await createClient();
   const { error } = await supabase.from("songs").insert({
-    title,
-    slug: generateSlug(title),
-    group_id,
-    lyrics,
-    album: album || null,
-    year,
+    ...parsed.fields,
+    slug: await uniqueSlug(supabase, "songs", parsed.fields.title, "lagu"),
   });
 
   if (error) return { error: error.message };
 
-  revalidatePath("/admin/lagu");
+  revalidateCatalog();
   redirect("/admin/lagu");
 }
 
@@ -38,30 +68,21 @@ export async function updateSong(
   _prevState: unknown,
   formData: FormData
 ): Promise<{ error?: string }> {
-  const supabase = await createClient();
-  const title = formData.get("title") as string;
-  const group_id = formData.get("group_id") as string;
-  const lyrics = formData.get("lyrics") as string | null;
-  const album = formData.get("album") as string | null;
-  const year = formData.get("year")
-    ? Number(formData.get("year"))
-    : null;
+  const parsed = readSongForm(formData);
+  if ("error" in parsed) return parsed;
 
+  const supabase = await createClient();
   const { error } = await supabase
     .from("songs")
     .update({
-      title,
-      slug: generateSlug(title),
-      group_id,
-      lyrics,
-      album: album || null,
-      year,
+      ...parsed.fields,
+      slug: await uniqueSlug(supabase, "songs", parsed.fields.title, "lagu", id),
     })
     .eq("id", id);
 
   if (error) return { error: error.message };
 
-  revalidatePath("/admin/lagu");
+  revalidateCatalog();
   redirect("/admin/lagu");
 }
 
@@ -69,5 +90,5 @@ export async function deleteSong(id: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("songs").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/lagu");
+  revalidateCatalog();
 }

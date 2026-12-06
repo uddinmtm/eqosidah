@@ -20,7 +20,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r bg-card">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card md:flex">
       <div className="border-b px-6 py-4">
         <Link href="/admin" className="flex items-center gap-2 font-bold text-lg">
           <Music className="h-5 w-5 text-primary" />

@@ -35,13 +35,16 @@ Running outside Docker requires `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and
 
 **Routing:**
 - `src/app/(public)/`: public catalog (home, `lagu`, `grup`, `pencarian`) sharing the public navbar/footer layout. Detail pages use ISR (`revalidate`) plus `generateStaticParams`, which builds a cookie-less Supabase client because `cookies()` is unavailable at build time.
-- `src/app/admin/`: dashboard. `src/proxy.ts` refreshes the Supabase session and redirects unauthenticated users to `/admin/login` (and logged-in users away from it).
+- `src/app/admin/`: dashboard. `src/proxy.ts` refreshes the Supabase session and redirects unauthenticated users to `/admin/login` (and logged-in users away from it). Its matcher is `/admin/:path*` only, so public pages and `/api/search` skip the auth round trip; widen it only if a public page starts reading the session.
 - `robots.ts`, `sitemap.ts`, and `components/shared/json-ld.tsx` handle SEO.
 
 **Data layer (`src/lib/`):**
 - `supabase/server.ts` (`createClient()`, async, cookie-based; use in Server Components, Server Actions, and route handlers) and `supabase/browser.ts` (client components).
 - `queries/*`: server-side reads, using `.throwOnError()`.
-- `mutations/*`: `"use server"` Server Actions for admin create/update/delete. They read `FormData`, generate slugs with `utils/slug.ts`, `revalidatePath`, and `redirect`. Forms in `components/forms/` bind them via `useActionState` (`updateX.bind(null, id)`). Errors come back as `{ error }`.
+- **Search:** `search_songs(q, max_results)` and `search_groups(q, max_results)` are Postgres functions (migrations 004/005). They do partial ILIKE matching on title, group name, and lyrics after `normalize_arabic()`, which strips harakat and tatweel and folds أ/إ/آ/ٱ→ا, ى→ي, ة→ه, so unvocalised queries match vocalised lyrics. `search_songs` ranks the results and returns the matching lyric line as `snippet`. `queries/search.ts` `searchAll()` wraps both functions. `/api/search?q=` exposes them as JSON for the client `components/search/live-search.tsx`, which shows live results on `/` and `/pencarian` (a plain GET form underneath, so it also works without JS). The admin list filters use the same RPCs. `lib/utils/arabic.ts` mirrors the normalisation in JS (used for snippet highlighting), so keep the two in sync. Use `utils/like.ts` `escapeLike()` for any user-supplied LIKE pattern.
+- **YouTube reference:** `songs.youtube_url` (migration 006) holds an optional recording to read along with. It is stored only in canonical form `https://www.youtube.com/watch?v=<id>[&t=<sec>]`, which a DB CHECK enforces. `utils/youtube.ts` `parseYouTubeUrl()` accepts the common share formats and normalises them in `mutations/songs.ts`. The song page renders `components/shared/youtube-reference.tsx`, a thumbnail facade that loads the youtube-nocookie iframe only when tapped, to keep pages light.
+- **Slugs:** `utils/slug.ts` keeps Arabic letters (harakat stripped), e.g. `صلوات-النبي`. Mutations call `utils/unique-slug.ts`, which appends `-2`, `-3`… because the same title is often sung by several groups. Dynamic route params arrive percent-encoded, so `[slug]` pages must call `decodeSlug()`. Build external URLs (sitemap, JSON-LD) with `encodeURIComponent(slug)`.
+- `mutations/*`: `"use server"` Server Actions for admin create/update/delete. They read `FormData`, generate slugs with `utils/unique-slug.ts`, call `revalidatePath("/", "layout")` so ISR-cached public pages update immediately, then `redirect`. Forms in `components/forms/` bind them via `useActionState` (`updateX.bind(null, id)`). Errors come back as `{ error }`.
 - `app/actions/auth.ts`: login/logout Server Actions. `app/api/logout/route.ts` is the route-handler equivalent.
 - `types/database.ts`: hand-written table types (`Group`, `Song`, `SongWithGroup`, `Admin`). Keep them in sync with the migrations, since they are not generated.
 - `validations/*`: zod schemas (currently not wired into the mutations).
@@ -49,4 +52,14 @@ Running outside Docker requires `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and
 
 **Database (`supabase/migrations/`):** tables `groups`, `songs` (FK `group_id` with cascade delete, `slug` unique, `play_count`), and `admins`. `pg_trgm` indexes support search. RLS gives anon users read access. Writes require `check_admin()`, which checks `auth.email()` against the `admins` table, so a Supabase Auth user must also have a row in `admins` before they can mutate data. Apply schema changes as new numbered migration files.
 
-**UI:** add shadcn components with `npx shadcn add <name>` (configured in `components.json`). App-specific components go in `components/shared` and `components/layout`.
+**UI:** the app is mobile-first, since most users (admins included) are on phones.
+- Phones get a fixed bottom tab bar (`components/layout/bottom-nav.tsx`, wrapped by `public-bottom-nav` and `admin-bottom-nav`). Layouts pad the bottom by `4rem + safe-area`, and anything sticky or floating sits above it.
+- The admin sidebar and tables are `md+` only. Below that, admin lists render as cards with an `AdminListToolbar` (`?q=` filter plus a floating add button).
+- Song lists use the compact `SongListItem` row.
+- Inputs use 16px text (`text-base`) so iOS doesn't zoom on focus. Admin forms share `components/forms/form-fields.tsx`.
+- **Arabic/RTL:** lyrics are mostly Arabic, often mixed with Latin transliteration or translation, while the UI chrome stays Indonesian LTR.
+  - Any user-entered text (titles, group names, snippets, inputs) gets `dir="auto"` + `text-start`, or `<bdi>` when inline.
+  - `LyricsDisplay` sets direction per line: Arabic lines are RTL with `font-arabic` at a larger size.
+  - The lyrics textarea uses `mixedDirectionClass` (`unicode-bidi: plaintext`) so each line aligns by its own script.
+  - Noto Naskh Arabic is loaded in `app/layout.tsx` (Arabic subset only). `globals.css` references it by family name, not via `var(--font-naskh)`; the var also carries a Times New Roman fallback face that would take over Latin text.
+- Add shadcn components with `npx shadcn add <name>` (configured in `components.json`).

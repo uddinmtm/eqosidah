@@ -1,40 +1,63 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { AdminHeader } from "@/components/layout/admin-header";
+import { AdminListToolbar } from "@/components/layout/admin-list-toolbar";
 import { deleteGroup } from "@/lib/mutations/groups";
 import { formatDate } from "@/lib/utils/format";
 import { DeleteButton } from "@/components/shared/delete-button";
+import type { Group } from "@/lib/types/database";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminGroupsPage() {
+export default async function AdminGroupsPage(props: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q = "" } = await props.searchParams;
   const supabase = await createClient();
 
-  const { data: groups } = await supabase
-    .from("groups")
-    .select("id, name, slug, created_at")
-    .order("name")
-    .throwOnError();
+  const { data } = q.trim()
+    ? await supabase.rpc("search_groups", { q: q.trim(), max_results: 20 }).throwOnError()
+    : await supabase.from("groups").select("id, name, slug, created_at").order("name").throwOnError();
+  const groups = data as Pick<Group, "id" | "name" | "slug" | "created_at">[] | null;
+
+  const empty = !groups || groups.length === 0;
 
   return (
     <div>
       <AdminHeader title="Kelola Grup" />
-      <div className="space-y-4 p-6">
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Total {groups?.length ?? 0} grup
-          </p>
-          <Link
-            href="/admin/grup/tambah"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/80"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Grup
-          </Link>
-        </div>
+      <div className="space-y-3 p-4 md:p-6">
+        <AdminListToolbar
+          q={q}
+          placeholder="Cari nama grup…"
+          addHref="/admin/grup/tambah"
+          addLabel="Tambah Grup"
+          summary={q ? `${groups?.length ?? 0} hasil untuk "${q}"` : `Total ${groups?.length ?? 0} grup`}
+        />
 
-        <div className="rounded-lg border">
+        {/* Mobile: card list */}
+        <ul className="divide-y rounded-lg border md:hidden">
+          {groups?.map((group) => (
+            <li key={group.id} className="flex items-center gap-1 pl-3">
+              <Link href={`/admin/grup/${group.id}`} className="min-w-0 flex-1 py-3">
+                <p dir="auto" className="truncate text-start font-medium">{group.name}</p>
+                <p className="truncate text-sm text-muted-foreground">{formatDate(group.created_at)}</p>
+              </Link>
+              <Link
+                href={`/admin/grup/${group.id}`}
+                aria-label={`Edit ${group.name}`}
+                className="flex h-10 w-10 items-center justify-center rounded-md text-primary active:bg-primary/10"
+              >
+                <Pencil className="h-5 w-5" />
+              </Link>
+              <DeleteButton action={deleteGroup.bind(null, group.id)} label={`Hapus ${group.name}`} iconOnly />
+            </li>
+          ))}
+          {empty && <li className="px-4 py-8 text-center text-muted-foreground">Belum ada grup</li>}
+        </ul>
+
+        {/* Desktop: table */}
+        <div className="hidden rounded-lg border md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-muted/50">
@@ -47,13 +70,9 @@ export default async function AdminGroupsPage() {
             <tbody>
               {groups?.map((group) => (
                 <tr key={group.id} className="border-b last:border-0">
-                  <td className="px-4 py-3 font-medium">{group.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {group.slug}
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">
-                    {formatDate(group.created_at)}
-                  </td>
+                  <td dir="auto" className="px-4 py-3 text-start font-medium">{group.name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{group.slug}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{formatDate(group.created_at)}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Link
@@ -67,7 +86,7 @@ export default async function AdminGroupsPage() {
                   </td>
                 </tr>
               ))}
-              {(!groups || groups.length === 0) && (
+              {empty && (
                 <tr>
                   <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
                     Belum ada grup

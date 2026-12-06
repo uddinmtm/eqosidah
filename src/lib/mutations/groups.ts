@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { generateSlug } from "@/lib/utils/slug";
+import { uniqueSlug } from "@/lib/utils/unique-slug";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -15,13 +15,13 @@ export async function createGroup(
 
   const { error } = await supabase.from("groups").insert({
     name,
-    slug: generateSlug(name),
+    slug: await uniqueSlug(supabase, "groups", name, "grup"),
     description: description || null,
   });
 
   if (error) return { error: error.message };
 
-  revalidatePath("/admin/grup");
+  revalidatePath("/", "layout"); // refresh public ISR pages too
   redirect("/admin/grup");
 }
 
@@ -36,12 +36,12 @@ export async function updateGroup(
 
   const { error } = await supabase
     .from("groups")
-    .update({ name, slug: generateSlug(name), description: description || null })
+    .update({ name, slug: await uniqueSlug(supabase, "groups", name, "grup", id), description: description || null })
     .eq("id", id);
 
   if (error) return { error: error.message };
 
-  revalidatePath("/admin/grup");
+  revalidatePath("/", "layout"); // refresh public ISR pages too
   redirect("/admin/grup");
 }
 
@@ -49,7 +49,7 @@ export async function deleteGroup(id: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("groups").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/grup");
+  revalidatePath("/", "layout"); // refresh public ISR pages too
 }
 
 export async function uploadImage(

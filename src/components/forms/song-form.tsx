@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { createSong, updateSong } from "@/lib/mutations/songs";
 import type { SongWithGroup } from "@/lib/types/database";
+import { Field, FormActions, FormError, inputClass, mixedDirectionClass } from "@/components/forms/form-fields";
 
 interface SongFormProps {
   groups: { id: string; name: string }[];
@@ -14,37 +15,29 @@ export function SongForm({ groups, song }: SongFormProps) {
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
-    <form action={formAction} className="space-y-6">
-      {state && (
-        <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {(state as { error?: string })?.error ?? "Gagal menyimpan lagu"}
-        </div>
-      )}
+    <form action={formAction} className="space-y-5">
+      <FormError message={state?.error} />
 
-      <div className="space-y-2">
-        <label htmlFor="title" className="text-sm font-medium">
-          Judul Lagu
-        </label>
+      <Field label="Judul Lagu" htmlFor="title">
         <input
           id="title"
           name="title"
           type="text"
           required
+          autoCapitalize="words"
+          dir="auto"
           defaultValue={song?.title}
-          className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className={inputClass}
         />
-      </div>
+      </Field>
 
-      <div className="space-y-2">
-        <label htmlFor="group_id" className="text-sm font-medium">
-          Grup
-        </label>
+      <Field label="Grup" htmlFor="group_id">
         <select
           id="group_id"
           name="group_id"
           required
           defaultValue={song?.group_id}
-          className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className={inputClass}
         >
           <option value="">Pilih grup...</option>
           {groups.map((g) => (
@@ -53,66 +46,69 @@ export function SongForm({ groups, song }: SongFormProps) {
             </option>
           ))}
         </select>
-      </div>
+      </Field>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label htmlFor="album" className="text-sm font-medium">
-            Album
-          </label>
+      <div className="grid grid-cols-[1fr_7rem] gap-3">
+        <Field label="Album" htmlFor="album">
           <input
             id="album"
             name="album"
             type="text"
+            dir="auto"
             defaultValue={song?.album ?? ""}
-            className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className={inputClass}
           />
-        </div>
-        <div className="space-y-2">
-          <label htmlFor="year" className="text-sm font-medium">
-            Tahun
-          </label>
+        </Field>
+        <Field label="Tahun" htmlFor="year">
           <input
             id="year"
             name="year"
             type="number"
+            inputMode="numeric"
             min={1900}
             max={new Date().getFullYear()}
             defaultValue={song?.year ?? ""}
-            className="block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className={inputClass}
           />
-        </div>
+        </Field>
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="lyrics" className="text-sm font-medium">
-          Lirik
-        </label>
+      <Field
+        label="Link YouTube (opsional)"
+        htmlFor="youtube_url"
+        hint="Rekaman referensi bacaan lirik. Tempel link dari tombol Bagikan di YouTube; waktu mulai (t=) ikut disimpan."
+      >
+        <input
+          id="youtube_url"
+          name="youtube_url"
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://youtu.be/…"
+          defaultValue={song?.youtube_url ?? ""}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label="Lirik" htmlFor="lyrics">
         <textarea
           id="lyrics"
           name="lyrics"
-          rows={12}
           required
+          dir="auto"
+          spellCheck={false}
           defaultValue={song?.lyrics ?? ""}
-          className="block w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          className={`${inputClass} ${mixedDirectionClass} min-h-[50vh] !text-lg leading-loose`}
         />
-      </div>
+      </Field>
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80 disabled:opacity-50"
-        >
-          {pending ? "Menyimpan..." : song ? "Simpan Perubahan" : "Tambah Lagu"}
-        </button>
-        <a
-          href="/admin/lagu"
-          className="inline-flex h-9 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-muted"
-        >
-          Batal
-        </a>
-      </div>
+      <FormActions
+        pending={pending}
+        submitLabel={song ? "Simpan Perubahan" : "Tambah Lagu"}
+        cancelHref="/admin/lagu"
+      />
     </form>
   );
 }

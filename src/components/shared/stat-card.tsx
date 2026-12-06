@@ -10,10 +10,10 @@ interface StatCardProps {
 
 export function StatCard({ icon: Icon, value, label, className }: StatCardProps) {
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-lg border p-6 text-center", className)}>
-      <Icon className="h-8 w-8 text-primary" />
-      <span className="text-3xl font-bold">{value.toLocaleString("id-ID")}</span>
-      <span className="text-sm text-muted-foreground">{label}</span>
+    <div className={cn("flex flex-col items-center gap-1 rounded-lg border p-3 text-center md:gap-2 md:p-6", className)}>
+      <Icon className="h-5 w-5 text-primary md:h-8 md:w-8" />
+      <span className="text-xl font-bold md:text-3xl">{value.toLocaleString("id-ID")}</span>
+      <span className="text-xs leading-tight text-muted-foreground md:text-sm">{label}</span>
     </div>
   );
 }

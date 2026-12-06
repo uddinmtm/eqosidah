@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { SongCard } from "@/components/shared/song-card";
+import { SongList, SongListItem } from "@/components/shared/song-list-item";
 import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Music } from "lucide-react";
@@ -30,21 +30,27 @@ export default async function SongListPage(props: {
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-12">
+    <div className="mx-auto max-w-2xl space-y-4 px-4 py-6 md:py-10">
       <div>
-        <h1 className="text-3xl font-bold">Semua Lagu</h1>
-        <p className="mt-1 text-muted-foreground">
+        <h1 className="text-2xl font-bold md:text-3xl">Semua Lagu</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {count ?? 0} lagu tersedia
         </p>
       </div>
 
       {songs && songs.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <SongList>
             {songs.map((song) => (
-              <SongCard key={song.id} song={song} />
+              <SongListItem
+                key={song.id}
+                href={`/lagu/${song.slug}`}
+                title={song.title}
+                subtitle={song.group.name}
+                coverUrl={song.cover_url}
+              />
             ))}
-          </div>
+          </SongList>
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

@@ -43,8 +43,8 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse;
 }
 
+// Only admin routes need the Supabase session; public pages and /api/search
+// skip the auth round trip entirely.
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/admin/:path*"],
 };

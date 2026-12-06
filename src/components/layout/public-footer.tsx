@@ -4,7 +4,7 @@ import Link from "next/link";
 export function PublicFooter() {
   return (
     <footer className="border-t bg-muted">
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="mx-auto max-w-5xl px-4 py-6 md:py-8">
         <div className="flex flex-col items-center gap-4 md:flex-row md:justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-lg">
             <Music className="h-5 w-5 text-primary" />
