@@ -11,8 +11,6 @@ const isLocalSupabase =
   (!!devHost && supabaseUrl?.hostname === devHost);
 
 const nextConfig: NextConfig = {
-  // Self-contained server for the production Docker image
-  output: "standalone",
   allowedDevOrigins: devHost ? [devHost] : [],
   images: {
     remotePatterns: [

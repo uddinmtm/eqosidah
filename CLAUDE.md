@@ -23,7 +23,7 @@ There is no test suite.
 - `npx supabase db reset` reapplies migrations and seed after you change SQL. `npx supabase stop` stops the stack.
 - Source is bind-mounted; `node_modules` and `.next` live in named volumes, so after changing dependencies run `docker compose exec web npm install`. Logs: `docker compose logs -f web`.
 
-**Production image:** `Dockerfile` (multi-stage, `output: "standalone"`, runs `node server.js` as `node` on :3000). `NEXT_PUBLIC_SUPABASE_*` are inlined at build time, so pass them as `--build-arg`; changing Supabase project means rebuilding the image. `.github/workflows/docker-publish.yml` builds it on PRs and pushes to `ghcr.io/<owner>/<repo>` on `main` (`latest`, `sha-*`) and `v*` tags (semver), reading the build args from repository **variables**.
+**Deployment:** Vercel builds and deploys automatically: `main` goes to production, other branches get previews. `NEXT_PUBLIC_SUPABASE_*` come from the Vercel project settings. Deploys do not run migrations, so apply new files from `supabase/migrations/` in the Supabase cloud SQL Editor **before** merging code that depends on them.
 
 Running outside Docker requires `.env.local` with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. `next.config.ts` derives the allowed `next/image` remote host from the Supabase URL.
 
