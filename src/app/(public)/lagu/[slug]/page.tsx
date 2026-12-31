@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Music, Users, Calendar, Album } from "lucide-react";
+import { Music, Users, Calendar, Album, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { decodeSlug } from "@/lib/utils/slug";
 import { parseYouTubeUrl } from "@/lib/utils/youtube";
@@ -137,6 +137,18 @@ export default async function SongDetailPage(props: {
 
       {video && song.youtube_url && (
         <YouTubeReference video={video} url={song.youtube_url} title={song.title} />
+      )}
+
+      {song.fourshared_url && (
+        <a
+          href={song.fourshared_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border bg-card px-4 font-medium transition-colors hover:bg-muted"
+        >
+          <ExternalLink className="h-4 w-4" />
+          Dengarkan di 4shared
+        </a>
       )}
 
       {song.lyrics && (

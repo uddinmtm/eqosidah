@@ -92,6 +92,25 @@ export function SongForm({ groups, song }: SongFormProps) {
         />
       </Field>
 
+      <Field
+        label="Link 4shared (opsional)"
+        htmlFor="fourshared_url"
+        hint="File audio lagu. Tempel link halaman file dari 4shared."
+      >
+        <input
+          id="fourshared_url"
+          name="fourshared_url"
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="https://www.4s.io/mp3/…"
+          defaultValue={song?.fourshared_url ?? ""}
+          className={inputClass}
+        />
+      </Field>
+
       <Field label="Lirik" htmlFor="lyrics">
         <textarea
           id="lyrics"
