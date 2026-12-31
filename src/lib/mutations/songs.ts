@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { uniqueSlug } from "@/lib/utils/unique-slug";
+import { canonicalFourSharedUrl } from "@/lib/utils/fourshared";
 import { canonicalYouTubeUrl, parseYouTubeUrl } from "@/lib/utils/youtube";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -13,6 +14,7 @@ type SongFields = {
   album: string | null;
   year: number | null;
   youtube_url: string | null;
+  fourshared_url: string | null;
 };
 
 function readSongForm(formData: FormData): { fields: SongFields } | { error: string } {
@@ -26,6 +28,12 @@ function readSongForm(formData: FormData): { fields: SongFields } | { error: str
     youtube_url = canonicalYouTubeUrl(ref);
   }
 
+  const foursharedRaw = ((formData.get("fourshared_url") as string | null) ?? "").trim();
+  const fourshared_url = foursharedRaw ? canonicalFourSharedUrl(foursharedRaw) : null;
+  if (foursharedRaw && !fourshared_url) {
+    return { error: "Link 4shared tidak valid. Salin link halaman file dari 4shared." };
+  }
+
   return {
     fields: {
       title: formData.get("title") as string,
@@ -34,6 +42,7 @@ function readSongForm(formData: FormData): { fields: SongFields } | { error: str
       album: (formData.get("album") as string | null) || null,
       year: formData.get("year") ? Number(formData.get("year")) : null,
       youtube_url,
+      fourshared_url,
     },
   };
 }

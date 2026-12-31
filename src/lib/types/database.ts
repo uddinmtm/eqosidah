@@ -20,6 +20,8 @@ export interface Song {
   cover_url: string | null;
   /** Canonical YouTube link used as a reading reference (migration 006). */
   youtube_url: string | null;
+  /** Canonical 4shared audio link (migration 007). */
+  fourshared_url: string | null;
   created_at: string;
   updated_at: string;
 }
